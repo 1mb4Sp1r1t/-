@@ -1,0 +1,13 @@
+{% extends 'monitoring/base.html' %}
+{% block title %}Вход — Spirit Business Control{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:60px auto;">
+  <h2>Вход в систему</h2>
+  <p class="muted">Доступ для ролей: администратор, директор, менеджер</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Войти</button>
+  </form>
+</div>
+{% endblock %}

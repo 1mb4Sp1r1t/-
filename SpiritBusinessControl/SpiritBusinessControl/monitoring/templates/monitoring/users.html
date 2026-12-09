@@ -1,0 +1,26 @@
+{% extends 'monitoring/base.html' %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>Зарегистрированные сотрудники</h2>
+    {% if user.is_admin %}
+      <a class="btn" href="{% url 'user_create' %}">+ Зарегистрировать сотрудника</a>
+    {% endif %}
+  </div>
+  <table>
+    <tr><th>Логин</th><th>Имя</th><th>Фамилия</th><th>E-mail</th>
+        <th>Роль</th><th>Дата регистрации</th><th>Активен</th></tr>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.first_name|default:'—' }}</td>
+      <td>{{ u.last_name|default:'—' }}</td>
+      <td>{{ u.email|default:'—' }}</td>
+      <td>{{ u.get_role_display }}</td>
+      <td>{{ u.date_joined|date:'d.m.Y H:i' }}</td>
+      <td>{{ u.is_active|yesno:'Да,Нет' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

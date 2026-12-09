@@ -1,0 +1,27 @@
+{% extends 'monitoring/base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Результаты расчётов</h2>
+  <a class="btn" href="{% url 'formulas' %}">← К формулам</a>
+  <table style="margin-top:16px;">
+    <tr><th>#</th><th>Формула</th><th>Выражение</th><th>Переменные</th><th>Результат</th></tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ row.formula.name }}</td>
+      <td><code>{{ row.formula.expression }}</code></td>
+      <td>{{ row.variables }}</td>
+      <td>
+        {% if row.error %}
+          <span style="color:#dc2626;">Ошибка: {{ row.error }}</span>
+        {% else %}
+          <strong>{{ row.result|floatformat:2 }}</strong>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Нет формул для расчёта.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
