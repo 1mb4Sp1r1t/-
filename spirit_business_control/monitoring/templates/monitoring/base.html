@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Spirit Business Control{% endblock %}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+    header { background: #1f2a44; color: #fff; padding: 14px 24px;
+             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    header a { color: #fff; text-decoration: none; margin-right: 16px; }
+    header .muted { color: #cbd5e1; margin-right: 16px; }
+    .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #dde3ea; padding: 8px 10px; text-align: left; }
+    th { background: #eef2f7; }
+    .btn { display: inline-block; background: #2563eb; color: #fff; border: none;
+           padding: 10px 16px; border-radius: 6px; cursor: pointer;
+           text-decoration: none; font-size: 14px; }
+    .btn-danger { background: #dc2626; padding: 6px 10px; }
+    .messages { list-style: none; padding: 0; }
+    .messages li { padding: 10px; border-radius: 6px; margin-bottom: 10px; background: #dcfce7; }
+    .messages li.error { background: #fee2e2; }
+    input, textarea, select { width: 100%; padding: 8px; box-sizing: border-box;
+                              border: 1px solid #cbd5e1; border-radius: 6px; }
+    .errorlist { color: #dc2626; list-style: none; padding: 0; margin: 4px 0; }
+    .helptext { color: #64748b; font-size: 12px; display: block; }
+    .muted { color: #64748b; }
+  </style>
+</head>
+<body>
+<header>
+  <div><strong>Spirit Business Control</strong> — мониторинг прибыльности</div>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'formulas' %}">Формулы</a>
+    <a href="{% url 'results' %}">Результаты</a>
+    {% if user.can_manage_users %}<a href="{% url 'users' %}">Сотрудники</a>{% endif %}
+    <span class="muted">{{ user.username }} ({{ user.get_role_display }})</span>
+    <a href="{% url 'logout' %}">Выйти</a>
+  </nav>
+  {% endif %}
+</header>
+<div class="container">
+  {% if messages %}
+    <ul class="messages">
+      {% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

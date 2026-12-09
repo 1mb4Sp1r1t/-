@@ -1,0 +1,12 @@
+{% extends 'monitoring/base.html' %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto;">
+  <h2>Регистрация сотрудника</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Зарегистрировать</button>
+    <a href="{% url 'users' %}" style="margin-left:12px;">Отмена</a>
+  </form>
+</div>
+{% endblock %}

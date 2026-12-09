@@ -1,0 +1,42 @@
+{% extends 'monitoring/base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Добавить формулу расчёта</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Сохранить формулу</button>
+  </form>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>Формулы предприятия</h2>
+    <a class="btn" href="{% url 'results' %}">Вывести результаты в таблицу</a>
+  </div>
+  {% if formulas %}
+  <table>
+    <tr><th>Название</th><th>Выражение</th><th>Переменные</th><th>Автор</th><th></th></tr>
+    {% for f in formulas %}
+    <tr>
+      <td>{{ f.name }}</td>
+      <td><code>{{ f.expression }}</code></td>
+      <td>{% for name, value in f.variables.items %}{{ name }} = {{ value }}{% if not forloop.last %}; {% endif %}{% endfor %}</td>
+      <td>{{ f.author.username }}</td>
+      <td>
+        {% if f.author_id == user.id or user.is_admin or user.is_director %}
+        <form method="post" action="{% url 'formula_delete' f.pk %}"
+              onsubmit="return confirm('Удалить формулу?');">
+          {% csrf_token %}
+          <button class="btn btn-danger" type="submit">Удалить</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Формулы пока не добавлены.</p>
+  {% endif %}
+</div>
+{% endblock %}
