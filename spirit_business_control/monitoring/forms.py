@@ -1,17 +1,13 @@
-"""Формы приложения monitoring."""
 import keyword
 
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from django.db import transaction
 
 from .calculations import FormulaError, calculate
 from .models import Formula, User
 
 
 class FormulaForm(forms.ModelForm):
-    """Добавление формулы расчёта с переменными и их значениями."""
-
     variables_text = forms.CharField(
         label='Переменные и значения',
         widget=forms.Textarea(attrs={
@@ -23,14 +19,12 @@ class FormulaForm(forms.ModelForm):
 
     class Meta:
         model = Formula
-        fields = ['name', 'expression', 'description', 'department']
+        fields = ['name', 'expression']
         widgets = {
-            'expression': forms.TextInput(attrs={'placeholder': 'revenue - costs - tax'}),
-            'description': forms.Textarea(attrs={'rows': 3}),
+            'expression': forms.TextInput(attrs={'placeholder': 'revenue - costs'}),
         }
 
     def clean_variables_text(self):
-        """Разбирает текстовые строки в словарь {имя: число}."""
         variables = {}
         for line in self.cleaned_data['variables_text'].splitlines():
             line = line.strip()
@@ -40,8 +34,7 @@ class FormulaForm(forms.ModelForm):
                 raise forms.ValidationError(
                     f'Строка «{line}» должна иметь формат: имя = значение')
             name, _, raw_value = line.partition('=')
-            name = name.strip()
-            raw_value = raw_value.strip().replace(',', '.')
+            name, raw_value = name.strip(), raw_value.strip().replace(',', '.')
             if not name.isidentifier() or keyword.iskeyword(name):
                 raise forms.ValidationError(f'Некорректное имя переменной: «{name}»')
             try:
@@ -55,27 +48,21 @@ class FormulaForm(forms.ModelForm):
         return variables
 
     def clean(self):
-        """Проверяет формулу целиком ещё при сохранении."""
         cleaned = super().clean()
         expression = cleaned.get('expression')
         variables = cleaned.get('variables_text')
         if expression and variables:
             try:
-                calculate(expression, variables)
+                calculate(expression, variables)  # проверка формулы при сохранении
             except FormulaError as e:
                 raise forms.ValidationError(f'Ошибка в формуле: {e}')
         return cleaned
 
-    def save_variables(self, formula):
-        """Сохраняет переменные в таблицу Variable (после сохранения формулы)."""
-        formula.set_variables(self.cleaned_data['variables_text'])
-
     def save(self, commit=True):
         formula = super().save(commit=False)
+        formula.variables = self.cleaned_data['variables_text']
         if commit:
-            with transaction.atomic():
-                formula.save()
-                self.save_variables(formula)
+            formula.save()
         return formula
 
 
